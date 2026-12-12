@@ -1,0 +1,47 @@
+@model DataTable
+@*
+    Generic table for the rows returned by a Milestone 2 function.
+    ViewData["Empty"] = text shown when there are no rows
+    ViewData["Hide"]  = string[] of columns not to show (for example ids)
+*@
+@{
+    var hide = ViewData["Hide"] as string[] ?? Array.Empty<string>();
+    var columns = Model.Columns.Cast<DataColumn>().Where(c => !hide.Contains(c.ColumnName)).ToList();
+}
+@if (Model.Rows.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-inbox"></i> @(ViewData["Empty"] ?? "Nothing to show yet.")</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    @foreach (var c in columns)
+                    {
+                        <th>@Ui.Humanize(c.ColumnName)</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow row in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var c in columns)
+                        {
+                            if (Ui.IsStatusColumn(c.ColumnName) && row[c] != DBNull.Value)
+                            {
+                                <td><span class="badge @Ui.BadgeClass(row[c].ToString())">@row[c]</span></td>
+                            }
+                            else
+                            {
+                                <td>@Ui.Format(row[c])</td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,115 @@
+@*
+    Role-aware home page: one row of feature cards for every role the user holds
+    (a user with several roles sees all of them).
+*@
+@{
+    ViewData["Title"] = "Home";
+
+    // small helper to print one card: icon, title, text, link
+    void Card(string icon, string title, string text, string controller, string action)
+    {
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+            @* plain href (not a tag helper): tag helpers need async code and this local function is not async *@
+            <a class="card feature-card h-100" href="@Url.Action(action, controller)">
+                <div class="card-body">
+                    <div class="icon"><i class="bi @icon"></i></div>
+                    <h3 class="h6 mt-2">@title</h3>
+                    <p class="small text-muted mb-0">@text</p>
+                </div>
+            </a>
+        </div>
+    }
+}
+<div class="page-header">
+    <div>
+        <h1>Hello, @User.Identity!.Name</h1>
+        <p class="lead">Here is everything you can do in GIU Germany Connect.</p>
+    </div>
+</div>
+
+@if (User.IsInRole(Roles.SystemAdmin))
+{
+    <h2 class="role-title"><i class="bi bi-shield-lock"></i> System admin</h2>
+    <div class="row g-3 mb-4">
+        @{ Card("bi-person-plus", "Add user", "Create students, academics, partner professors and company reps.", "Admin", "AddUser"); }
+        @{ Card("bi-people", "Persons & accounts", "Full information of any person; activate, suspend or deactivate accounts.", "Admin", "Persons"); }
+        @{ Card("bi-journal-plus", "Catalogue", "Add programs, courses and partner universities.", "Catalogue", "Index"); }
+        @{ Card("bi-send", "Send notification", "Send a message to any user.", "Admin", "SendNotification"); }
+    </div>
+    var stats = ViewBag.UserStats as DataTable;
+    if (stats != null)
+    {
+        <div class="card mb-4">
+            <div class="card-header">Users per role</div>
+            <partial name="_DataTable" model="stats" />
+        </div>
+    }
+}
+
+@if (User.IsInRole(Roles.Student))
+{
+    <h2 class="role-title"><i class="bi bi-mortarboard"></i> Student</h2>
+    <div class="row g-3 mb-4">
+        @{ Card("bi-person-vcard", "My profile", "Update your profile, completed courses and skills.", "Student", "Profile"); }
+        @{ Card("bi-search", "Browse opportunities", "Short programs, mobility, thesis topics and placements.", "Opportunities", "Browse"); }
+        @{ Card("bi-check2-circle", "Eligible for me", "Opportunities you meet all requirements for.", "Opportunities", "Eligible"); }
+        @{ Card("bi-file-earmark-text", "My applications", "Track the status or withdraw pending applications.", "Applications", "Index"); }
+        @{ Card("bi-calendar-event", "My interviews", "Upcoming and past interviews.", "Selection", "MyInterviews"); }
+        @{ Card("bi-airplane", "My participations", "Programs you take part in.", "Selection", "MyParticipations"); }
+    </div>
+}
+
+@if (User.IsInRole(Roles.CooperationCoordinator))
+{
+    <h2 class="role-title"><i class="bi bi-diagram-3"></i> Cooperation coordinator</h2>
+    <div class="row g-3 mb-4">
+        @{ Card("bi-file-earmark-ruled", "Agreements", "All cooperation agreements.", "Cooperation", "Index"); }
+        @{ Card("bi-file-earmark-plus", "New mobility agreement", "Create a mobility agreement with a partner.", "Cooperation", "CreateMobility"); }
+        @{ Card("bi-arrow-repeat", "Update agreement status", "Activate, suspend or end an agreement.", "Cooperation", "UpdateStatus"); }
+        @{ Card("bi-hourglass-split", "Expiring agreements", "Agreements that end soon.", "Cooperation", "Expiring"); }
+        @{ Card("bi-clock-history", "Partner history", "Full cooperation history of a partner.", "Cooperation", "PartnerHistory"); }
+        @{ Card("bi-calendar-plus", "Schedule a visit", "Plan a partner professor's visit to GIU.", "Visits", "Schedule"); }
+        @{ Card("bi-calendar-week", "Visits I coordinate", "Visits and their agendas.", "Visits", "Index"); }
+        @{ Card("bi-bar-chart", "Partner dashboard", "Activity of every partner university.", "Dashboard", "Partners"); }
+    </div>
+}
+
+@if (User.IsInRole(Roles.ProgramCoordinator))
+{
+    <h2 class="role-title"><i class="bi bi-kanban"></i> Program coordinator</h2>
+    <div class="row g-3 mb-4">
+        @{ Card("bi-list-task", "All opportunities", "Every opportunity and its status.", "Opportunities", "Manage"); }
+        @{ Card("bi-plus-square", "New short program", "Create a short program opportunity.", "Opportunities", "CreateShortProgram"); }
+        @{ Card("bi-funnel", "Add eligible program", "Choose which GIU programs may apply.", "Opportunities", "AddEligibleProgram"); }
+        @{ Card("bi-person-check", "Applications & selection", "Interviews, accept / reject, participations.", "Selection", "Applications"); }
+        @{ Card("bi-speedometer2", "Fill rates", "How full every open opportunity is.", "Dashboard", "FillRates"); }
+    </div>
+}
+
+@if (User.IsInRole(Roles.TopicProvider) || User.IsInRole(Roles.GIUAcademic) || User.IsInRole(Roles.PartnerProfessor))
+{
+    <h2 class="role-title"><i class="bi bi-lightbulb"></i> Research &amp; topics</h2>
+    <div class="row g-3 mb-4">
+        @if (User.IsInRole(Roles.TopicProvider))
+        {
+            Card("bi-journal-text", "Submit thesis topic", "Offer a thesis topic to students.", "Opportunities", "SubmitThesis");
+        }
+        @if (User.IsInRole(Roles.GIUAcademic))
+        {
+            Card("bi-clipboard-data", "New research project", "Start a joint research project.", "Research", "Create");
+        }
+        @if (User.IsInRole(Roles.PartnerProfessor))
+        {
+            Card("bi-people-fill", "Join a research project", "Join an open joint project.", "Research", "Join");
+            Card("bi-folder2-open", "My research projects", "Projects you take part in.", "Research", "MyProjects");
+            Card("bi-geo-alt", "Request a visit", "Ask to visit GIU.", "Visits", "RequestVisit");
+            Card("bi-calendar-check", "My visits & agendas", "Your visits and their agendas.", "Visits", "MyVisits");
+        }
+    </div>
+}
+
+<h2 class="role-title"><i class="bi bi-person"></i> Everyone</h2>
+<div class="row g-3 mb-4">
+    @{ Card("bi-person-circle", "My account", "Your details and profile picture.", "Account", "Profile"); }
+    @{ Card("bi-bell", "Notifications", "Read your notifications.", "Notifications", "Index"); }
+</div>

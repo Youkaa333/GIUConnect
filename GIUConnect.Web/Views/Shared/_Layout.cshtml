@@ -1,0 +1,227 @@
+@using System.Security.Claims
+@inject GIUConnect.Web.Data.Db Db
+@{
+    var loggedIn = User.Identity?.IsAuthenticated == true;
+    bool Is(string role) => User.IsInRole(role);
+
+    // unread notifications badge (GetUnreadCount) - shown for every logged-in user
+    int unread = 0;
+    if (loggedIn)
+    {
+        try
+        {
+            var me = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            unread = Convert.ToInt32(Db.Scalar("SELECT dbo.GetUnreadCount(@recipient_id)",
+                GIUConnect.Web.Data.Db.P("@recipient_id", me)));
+        }
+        catch { /* the badge is optional: never break the page because of it */ }
+    }
+    var picture = User.FindFirst("picture")?.Value;
+    var initials = string.Concat((User.Identity?.Name ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                 .Where(w => char.IsLetter(w[0])).Take(2).Select(w => w[0]));
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GIU Germany Connect</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
+    <div class="container-fluid px-lg-4">
+        <a class="navbar-brand fw-semibold" asp-controller="Dashboard" asp-action="Index">
+            <i class="bi bi-globe-europe-africa me-1"></i> GIU Germany Connect
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            @if (loggedIn)
+            {
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-house"></i> Home</a>
+                    </li>
+
+                    @if (Is(Roles.SystemAdmin))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-shield-lock"></i> Admin
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><h6 class="dropdown-header">Users</h6></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="AddUser">Add user</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Persons">Persons &amp; accounts</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="SendNotification">Send notification</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><h6 class="dropdown-header">Academic catalogue</h6></li>
+                                <li><a class="dropdown-item" asp-controller="Catalogue" asp-action="AddProgram">Add program</a></li>
+                                <li><a class="dropdown-item" asp-controller="Catalogue" asp-action="AddCourse">Add course</a></li>
+                                <li><a class="dropdown-item" asp-controller="Catalogue" asp-action="AddPartnerUniversity">Add partner university</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (Is(Roles.Student))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-mortarboard"></i> Student
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="Student" asp-action="Profile">My profile</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" asp-controller="Opportunities" asp-action="Browse">Browse opportunities</a></li>
+                                <li><a class="dropdown-item" asp-controller="Opportunities" asp-action="Eligible">Opportunities I am eligible for</a></li>
+                                <li><a class="dropdown-item" asp-controller="Applications" asp-action="Index">My applications</a></li>
+                                <li><a class="dropdown-item" asp-controller="Selection" asp-action="MyInterviews">My interviews</a></li>
+                                <li><a class="dropdown-item" asp-controller="Selection" asp-action="MyParticipations">My participations</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (Is(Roles.CooperationCoordinator))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-diagram-3"></i> Cooperation
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><h6 class="dropdown-header">Agreements</h6></li>
+                                <li><a class="dropdown-item" asp-controller="Cooperation" asp-action="Index">All agreements</a></li>
+                                <li><a class="dropdown-item" asp-controller="Cooperation" asp-action="CreateMobility">New mobility agreement</a></li>
+                                <li><a class="dropdown-item" asp-controller="Cooperation" asp-action="UpdateStatus">Update agreement status</a></li>
+                                <li><a class="dropdown-item" asp-controller="Cooperation" asp-action="Expiring">Expiring agreements</a></li>
+                                <li><a class="dropdown-item" asp-controller="Cooperation" asp-action="PartnerHistory">Partner history</a></li>
+                                <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Partners">Partner dashboard</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><h6 class="dropdown-header">Professor visits</h6></li>
+                                <li><a class="dropdown-item" asp-controller="Visits" asp-action="Index">Visits I coordinate</a></li>
+                                <li><a class="dropdown-item" asp-controller="Visits" asp-action="Schedule">Schedule a visit</a></li>
+                                <li><a class="dropdown-item" asp-controller="Visits" asp-action="AddAgendaItem">Add agenda item</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (Is(Roles.ProgramCoordinator))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-briefcase"></i> Programs
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="Opportunities" asp-action="Manage">All opportunities</a></li>
+                                <li><a class="dropdown-item" asp-controller="Opportunities" asp-action="CreateShortProgram">New short program</a></li>
+                                <li><a class="dropdown-item" asp-controller="Opportunities" asp-action="AddEligibleProgram">Add eligible program</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" asp-controller="Selection" asp-action="Applications">Applications &amp; selection</a></li>
+                                <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="FillRates">Fill rates</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @if (Is(Roles.GIUAcademic) || Is(Roles.TopicProvider) || Is(Roles.PartnerProfessor))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-journal-richtext"></i> Research
+                            </a>
+                            <ul class="dropdown-menu">
+                                @if (Is(Roles.TopicProvider))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Opportunities" asp-action="SubmitThesis">Submit thesis topic</a></li>
+                                }
+                                @if (Is(Roles.GIUAcademic))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Research" asp-action="Create">New research project</a></li>
+                                }
+                                @if (Is(Roles.PartnerProfessor))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Research" asp-action="Join">Join a research project</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Research" asp-action="MyProjects">My research projects</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Visits" asp-action="RequestVisit">Request a visit to GIU</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Visits" asp-action="MyVisits">My visits &amp; agendas</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item me-lg-2">
+                        <a class="nav-link position-relative" asp-controller="Notifications" asp-action="Index" title="Notifications">
+                            <i class="bi bi-bell fs-5"></i>
+                            @if (unread > 0)
+                            {
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    @unread <span class="visually-hidden">unread notifications</span>
+                                </span>
+                            }
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                            @if (!string.IsNullOrEmpty(picture))
+                            {
+                                <img src="@picture" alt="Profile picture" class="avatar avatar-sm" />
+                            }
+                            else
+                            {
+                                <span class="avatar avatar-sm avatar-initials">@initials</span>
+                            }
+                            <span>@User.Identity!.Name</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <span class="dropdown-item-text small text-muted">
+                                    @string.Join(", ", User.FindAll(ClaimTypes.Role).Select(c => Roles.Display(c.Value)))
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person-circle"></i> My account</a></li>
+                            <li><a class="dropdown-item" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i> Notifications</a></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Log out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            }
+            else
+            {
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i> Log in</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i> Register as admin</a></li>
+                </ul>
+            }
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <partial name="_Alerts" />
+    @RenderBody()
+</main>
+
+<footer class="border-top py-3 mt-4 text-center text-muted small">
+    GIU Germany Connect - Academic Opportunities and Cooperation Portal &middot; Databases, Winter 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

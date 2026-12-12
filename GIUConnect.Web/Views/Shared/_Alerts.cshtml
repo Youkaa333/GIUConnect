@@ -1,0 +1,17 @@
+@* Green / red banners for the result of the last action (set with TempData in AppController). *@
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-start gap-2" role="alert">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <div><strong>Done.</strong> @success</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div><strong>That did not work.</strong> @error</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
