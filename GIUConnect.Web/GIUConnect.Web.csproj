@@ -11,6 +11,8 @@
   <ItemGroup>
     <!-- ADO.NET provider for SQL Server (the only database library used: no Entity Framework) -->
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.0" />
+    <!-- pinned: the version SqlClient brings in (9.0.4) has known vulnerabilities -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
