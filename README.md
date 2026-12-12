@@ -37,10 +37,10 @@ You can also run `01_GIUConnect_MS2.sql` and then `02_MS3_changes.sql` separatel
 
 ## 2. Connection string
 
-The connection string is in `GIUConnect.Web/appsettings.json` under `ConnectionStrings:GIUConnect`:
+The connection string is in `GIUConnect.Web/appsettings.json` under `ConnectionStrings:GIUConnect`. The default is **LocalDB** (it comes with Visual Studio):
 
 ```json
-"GIUConnect": "Server=localhost;Database=GIUConnect;Trusted_Connection=True;TrustServerCertificate=True;"
+"GIUConnect": "Server=(localdb)\\MSSQLLocalDB;Database=GIUConnect;Trusted_Connection=True;TrustServerCertificate=True;"
 ```
 
 Change `Server=` to match your installation:
