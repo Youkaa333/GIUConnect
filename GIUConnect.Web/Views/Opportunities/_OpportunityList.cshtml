@@ -1,0 +1,38 @@
+@model DataTable
+@* Shared list for Browse and Eligible: one card per opportunity with a link to its details. *@
+@if (Model.Rows.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-inbox"></i> @(ViewData["Empty"] ?? "No opportunities found.")</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (DataRow r in Model.Rows)
+        {
+            var seats = Convert.ToInt32(r["remaining_seats"]);
+            var applied = Model.Columns.Contains("already_applied") && Convert.ToBoolean(r["already_applied"]);
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge text-bg-light border">@Ui.Humanize(r["type"].ToString()!)</span>
+                            @if (applied)
+                            {
+                                <span class="badge text-bg-info">Applied</span>
+                            }
+                        </div>
+                        <h3 class="h6">@r["opportunity"]</h3>
+                        <ul class="list-unstyled small text-muted mb-0">
+                            <li><i class="bi bi-geo-alt"></i> @r["location_mode"]</li>
+                            <li><i class="bi bi-calendar-x"></i> Closes @Ui.Format(r["closing_date"])</li>
+                            <li><i class="bi bi-people"></i> @(seats > 0 ? $"{seats} seat(s) left" : "Full")</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="Opportunities" asp-action="Details" asp-route-id="@r["opp_id"]">Details &amp; apply</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

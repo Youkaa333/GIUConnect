@@ -1,0 +1,37 @@
+@model EligibleProgramViewModel
+@{
+    ViewData["Title"] = "Add eligible program";
+}
+<div class="page-header">
+    <div><h1>Add an eligible program</h1><p class="lead">Only students of the eligible programs can apply. Add one program at a time.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Manage"><i class="bi bi-arrow-left"></i> All opportunities</a>
+</div>
+<form asp-action="AddEligibleProgram" method="post" novalidate class="card" style="max-width:820px">
+    <div class="card-body row g-3">
+        <div class="col-md-7">
+            <label asp-for="OppId" class="form-label required"></label>
+            <select asp-for="OppId" asp-items="(List<SelectListItem>)ViewBag.Opportunities" class="form-select">
+                <option value="">Choose an opportunity...</option>
+            </select>
+            <span asp-validation-for="OppId"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="ProgramId" class="form-label required"></label>
+            <select asp-for="ProgramId" asp-items="(List<SelectListItem>)ViewBag.Programs" class="form-select">
+                <option value="">Choose a program...</option>
+            </select>
+            <span asp-validation-for="ProgramId"></span>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between">
+        @if (Model.OppId != null)
+        {
+            <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.OppId">View the opportunity</a>
+        }
+        else
+        {
+            <span></span>
+        }
+        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add program</button>
+    </div>
+</form>

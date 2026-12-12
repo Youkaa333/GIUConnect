@@ -1,0 +1,84 @@
+@model ThesisTopicViewModel
+@{
+    ViewData["Title"] = "Submit thesis topic";
+    var modes = new[] { "Onsite", "Online", "Hybrid" }.Select(m => new SelectListItem(m, m)).ToList();
+    ViewData["Empty"] = "You have not submitted any topic yet.";
+    ViewData["Hide"] = new[] { "opp_id" };
+}
+<div class="page-header">
+    <div><h1>Submit a thesis topic</h1><p class="lead">You are recorded as the topic provider.</p></div>
+</div>
+<form asp-action="SubmitThesis" method="post" novalidate class="card mb-4">
+    <div class="card-body row g-3">
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label required"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="LocationMode" class="form-label required"></label>
+            <select asp-for="LocationMode" asp-items="modes" class="form-select"></select>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AppOpenDate" class="form-label required"></label>
+            <input asp-for="AppOpenDate" class="form-control" />
+            <span asp-validation-for="AppOpenDate"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AppCloseDate" class="form-label required"></label>
+            <input asp-for="AppCloseDate" class="form-control" data-after="AppOpenDate" />
+            <span asp-validation-for="AppCloseDate"></span>
+            <span class="text-danger small" data-order-msg-for="AppCloseDate"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Capacity" class="form-label required"></label>
+            <input asp-for="Capacity" class="form-control" min="1" max="50" />
+            <span asp-validation-for="Capacity"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="SupervisorId" class="form-label required"></label>
+            <select asp-for="SupervisorId" asp-items="(List<SelectListItem>)ViewBag.Academics" class="form-select">
+                <option value="">Choose a GIU academic...</option>
+            </select>
+            <span asp-validation-for="SupervisorId"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CoSupervisorId" class="form-label"></label>
+            <select asp-for="CoSupervisorId" asp-items="(List<SelectListItem>)ViewBag.Professors" class="form-select">
+                <option value="">None</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AgreementId" class="form-label"></label>
+            <select asp-for="AgreementId" asp-items="(List<SelectListItem>)ViewBag.Agreements" class="form-select">
+                <option value="">No agreement</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ExpectedOutcomes" class="form-label"></label>
+            <textarea asp-for="ExpectedOutcomes" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="FundingInfo" class="form-label"></label>
+            <textarea asp-for="FundingInfo" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TravelInfo" class="form-label"></label>
+            <input asp-for="TravelInfo" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AccommodationInfo" class="form-label"></label>
+            <input asp-for="AccommodationInfo" class="form-control" />
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Submit topic</button></div>
+</form>
+
+<h2 class="h5">My submitted topics</h2>
+<div class="card">
+    <partial name="_DataTable" model="(DataTable)ViewBag.MyTopics" />
+</div>

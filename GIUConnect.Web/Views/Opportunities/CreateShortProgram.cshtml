@@ -1,0 +1,67 @@
+@model ShortProgramViewModel
+@{
+    ViewData["Title"] = "New short program";
+    var modes = new[] { "Onsite", "Online", "Hybrid" }.Select(m => new SelectListItem(m, m)).ToList();
+}
+<div class="page-header">
+    <div><h1>New short program</h1><p class="lead">After saving, choose which GIU programs may apply.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Manage"><i class="bi bi-arrow-left"></i> All opportunities</a>
+</div>
+<form asp-action="CreateShortProgram" method="post" novalidate class="card" style="max-width:960px">
+    <div class="card-body row g-3">
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label required"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="LocationMode" class="form-label required"></label>
+            <select asp-for="LocationMode" asp-items="modes" class="form-select"></select>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AppOpenDate" class="form-label required"></label>
+            <input asp-for="AppOpenDate" class="form-control" />
+            <span asp-validation-for="AppOpenDate"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AppCloseDate" class="form-label required"></label>
+            <input asp-for="AppCloseDate" class="form-control" data-after="AppOpenDate" />
+            <span asp-validation-for="AppCloseDate"></span>
+            <span class="text-danger small" data-order-msg-for="AppCloseDate"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Capacity" class="form-label required"></label>
+            <input asp-for="Capacity" class="form-control" min="1" />
+            <span asp-validation-for="Capacity"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AgreementId" class="form-label"></label>
+            <select asp-for="AgreementId" asp-items="(List<SelectListItem>)ViewBag.Agreements" class="form-select">
+                <option value="">No agreement</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="HostUniId" class="form-label"></label>
+            <select asp-for="HostUniId" asp-items="(List<SelectListItem>)ViewBag.Universities" class="form-select">
+                <option value="">GIU</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Duration" class="form-label"></label>
+            <input asp-for="Duration" class="form-control" placeholder="e.g. 2 weeks" />
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" placeholder="e.g. Berlin" />
+        </div>
+        <div class="col-12">
+            <label asp-for="HostingArrangements" class="form-label"></label>
+            <textarea asp-for="HostingArrangements" class="form-control" rows="2"></textarea>
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Create short program</button></div>
+</form>

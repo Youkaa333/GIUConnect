@@ -1,0 +1,19 @@
+@model DataTable
+@{
+    ViewData["Title"] = "Browse opportunities";
+    var current = (string)ViewBag.Type;
+    ViewData["Empty"] = "There are no open opportunities of this type right now.";
+}
+<div class="page-header">
+    <div><h1>Open opportunities</h1><p class="lead">Short programs, mobility programs, thesis topics and industry placements open for applications.</p></div>
+    <a class="btn btn-outline-primary" asp-action="Eligible"><i class="bi bi-check2-circle"></i> Only the ones I am eligible for</a>
+</div>
+<ul class="nav nav-pills mb-3">
+    @foreach (var t in GIUConnect.Web.Controllers.OpportunitiesController.Types)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(t.Value == current ? "active" : "")" asp-action="Browse" asp-route-type="@t.Value">@t.Label</a>
+        </li>
+    }
+</ul>
+<partial name="_OpportunityList" model="Model" />

@@ -1,0 +1,10 @@
+@model DataTable
+@{
+    ViewData["Title"] = "Eligible opportunities";
+    ViewData["Empty"] = "You are not eligible for any open opportunity yet. Add your completed courses and skills on your profile.";
+}
+<div class="page-header">
+    <div><h1>Opportunities I am eligible for</h1><p class="lead">Open opportunities whose program, course and skill requirements you meet.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Browse"><i class="bi bi-search"></i> Browse all</a>
+</div>
+<partial name="_OpportunityList" model="Model" />

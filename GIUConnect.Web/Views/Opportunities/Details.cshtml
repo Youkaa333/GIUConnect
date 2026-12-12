@@ -1,0 +1,103 @@
+@model DataRow
+@*
+    Opportunity details (Component 3). For students it also shows whether they are eligible,
+    the requirements they still miss, their application (if any) and the apply form.
+*@
+@{
+    ViewData["Title"] = Model["title"].ToString();
+    var isStudent = User.IsInRole(Roles.Student);
+    var hide = new[] { "opp_id", "title", "description" };
+}
+<div class="page-header">
+    <div>
+        <h1>@Model["title"]</h1>
+        <p class="lead">@Ui.Humanize(Model["type"].ToString()!) &middot; @await Html.PartialAsync("_StatusBadge", Model["status"])</p>
+    </div>
+    @if (isStudent)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Browse"><i class="bi bi-arrow-left"></i> All opportunities</a>
+    }
+    else if (User.IsInRole(Roles.ProgramCoordinator))
+    {
+        <a class="btn btn-outline-primary" asp-controller="Selection" asp-action="Applications" asp-route-oppId="@Model["opp_id"]"><i class="bi bi-person-check"></i> Applications</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                @if (Model["description"] != DBNull.Value)
+                {
+                    <p>@Model["description"]</p>
+                }
+                <dl class="row detail-list mb-0">
+                    @foreach (DataColumn c in Model.Table.Columns)
+                    {
+                        if (hide.Contains(c.ColumnName) || Model[c] == DBNull.Value) { continue; }
+                        <dt class="col-sm-4">@Ui.Humanize(c.ColumnName)</dt>
+                        <dd class="col-sm-8">@Ui.Format(Model[c])</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    @if (isStudent)
+    {
+        var eligible = (bool)ViewBag.Eligible;
+        var missing = (DataTable)ViewBag.Missing;
+        var mine = (DataTable)ViewBag.MyApplication;
+        <div class="col-lg-5">
+            @if (mine.Rows.Count > 0)
+            {
+                var a = mine.Rows[0];
+                <div class="card mb-3 border-info">
+                    <div class="card-header">My application</div>
+                    <div class="card-body">
+                        <p class="mb-1">Status: @await Html.PartialAsync("_StatusBadge", a["status"])</p>
+                        <p class="small text-muted mb-2">Applied on @Ui.Format(a["application_date"])</p>
+                        <a asp-controller="Applications" asp-action="Index">Go to my applications</a>
+                    </div>
+                </div>
+            }
+
+            <div class="card mb-3 @(eligible ? "border-success" : "border-warning")">
+                <div class="card-header">Eligibility</div>
+                <div class="card-body">
+                    @if (eligible)
+                    {
+                        <p class="text-success mb-0"><i class="bi bi-check-circle"></i> You meet all requirements of this opportunity.</p>
+                    }
+                    else
+                    {
+                        <p class="text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> You do not meet these requirements yet:</p>
+                        <ul class="mb-0">
+                            @foreach (DataRow m in missing.Rows)
+                            {
+                                <li><strong>@m[0]:</strong> @m[1]</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+
+            @if (mine.Rows.Count == 0 || mine.Rows[0]["status"].ToString() == "Withdrawn")
+            {
+                <div class="card">
+                    <div class="card-header">Apply</div>
+                    <form asp-action="Apply" method="post" class="card-body">
+                        <input type="hidden" name="oppId" value="@Model["opp_id"]" />
+                        <label for="info" class="form-label">Motivation / extra information (optional)</label>
+                        <textarea id="info" name="info" class="form-control mb-3" rows="3" maxlength="500"></textarea>
+                        <button type="submit" class="btn btn-primary w-100" disabled="@(!eligible)"><i class="bi bi-send"></i> Submit application</button>
+                        @if (!eligible)
+                        {
+                            <p class="small text-muted mt-2 mb-0">The button is enabled once you meet all requirements.</p>
+                        }
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</div>

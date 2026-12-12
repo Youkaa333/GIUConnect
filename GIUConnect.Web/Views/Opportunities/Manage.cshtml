@@ -1,0 +1,44 @@
+@model DataTable
+@{
+    ViewData["Title"] = "All opportunities";
+}
+<div class="page-header">
+    <div><h1>All opportunities</h1><p class="lead">Manage opportunities and their applications.</p></div>
+    <div>
+        <a class="btn btn-primary" asp-action="CreateShortProgram"><i class="bi bi-plus-square"></i> New short program</a>
+        <a class="btn btn-outline-primary" asp-controller="Dashboard" asp-action="FillRates"><i class="bi bi-speedometer2"></i> Fill rates</a>
+    </div>
+</div>
+<input class="form-control mb-3" style="max-width:360px" placeholder="Filter the list..." data-filter-table="opps" />
+<div class="card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-inbox"></i> There are no opportunities yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table id="opps" class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Title</th><th>Type</th><th>Status</th><th>Opens</th><th>Closes</th><th>Capacity</th><th>Applications</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (DataRow r in Model.Rows)
+                    {
+                        <tr>
+                            <td><a asp-action="Details" asp-route-id="@r["opp_id"]">@r["title"]</a></td>
+                            <td>@Ui.Humanize(r["type"].ToString()!)</td>
+                            <td>@await Html.PartialAsync("_StatusBadge", r["status"])</td>
+                            <td>@Ui.Format(r["app_open_date"])</td>
+                            <td>@Ui.Format(r["app_close_date"])</td>
+                            <td>@r["capacity"]</td>
+                            <td>@r["applications"]</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Selection" asp-action="Applications" asp-route-oppId="@r["opp_id"]">Applications</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="AddEligibleProgram" asp-route-oppId="@r["opp_id"]">Eligible programs</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
