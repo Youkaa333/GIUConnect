@@ -1,17 +1,18 @@
-@* Green / red banners for the result of the last action (set with TempData in AppController). *@
+@* Green / red messages for the result of the last action (set with TempData in AppController).
+   A red message always says what went wrong and how to fix it. *@
 @if (TempData["Success"] is string success)
 {
-    <div class="alert alert-success alert-dismissible fade show d-flex align-items-start gap-2" role="alert">
-        <i class="bi bi-check-circle-fill fs-5"></i>
-        <div><strong>Done.</strong> @success</div>
+    <div class="flash flash-success alert fade show" role="status">
+        <span class="flash-icon"><i class="bi bi-check-lg"></i></span>
+        <div class="flash-body"><strong>Done.</strong> @success</div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 @if (TempData["Error"] is string error)
 {
-    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start gap-2" role="alert">
-        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-        <div><strong>That did not work.</strong> @error</div>
+    <div class="flash flash-error alert fade show" role="alert">
+        <span class="flash-icon"><i class="bi bi-exclamation-lg"></i></span>
+        <div class="flash-body"><strong>That did not work.</strong> @error</div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }

@@ -31,16 +31,15 @@ public static class Ui
         };
     }
 
-    /// <summary>Bootstrap colour of a status badge.</summary>
-    public static string BadgeClass(string? status) => status switch
+    /// <summary>CSS classes of a status badge (soft pill + dot, see site.css). The text always names the state.</summary>
+    public static string BadgeClass(string? status) => "st " + (status switch
     {
-        "Active" or "Open" or "Accepted" or "Approved" or "Passed" or "Completed" or "Published" or "Confirmed" => "text-bg-success",
-        "Pending" or "Requested" or "Planned" or "In Progress" or "Submitted" or "On Hold" or "Draft" or "Prospective" or "Upcoming" => "text-bg-warning",
-        "Rejected" or "Failed" or "Cancelled" or "Terminated" or "Suspended" or "Deactivated" or "No Show" or "Expired" or "Ended" => "text-bg-danger",
-        "Closed" or "Withdrawn" or "Past" => "text-bg-secondary",
-        "Scheduled" => "text-bg-info",
-        _ => "text-bg-light border"
-    };
+        "Active" or "Open" or "Accepted" or "Approved" or "Passed" or "Completed" or "Published" or "Confirmed" => "st-good",
+        "Pending" or "Requested" or "Planned" or "In Progress" or "Submitted" or "On Hold" or "Draft" or "Prospective" or "Upcoming" => "st-warn",
+        "Rejected" or "Failed" or "Cancelled" or "Terminated" or "Suspended" or "Deactivated" or "No Show" or "Expired" or "Ended" => "st-bad",
+        "Scheduled" => "st-info",
+        _ => "st-neutral"
+    });
 
     /// <summary>Columns whose values are shown as coloured badges in generic tables.</summary>
     public static bool IsStatusColumn(string column) =>

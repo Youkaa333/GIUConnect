@@ -46,3 +46,19 @@ document.querySelectorAll('[data-filter-table]').forEach(function (input) {
         });
     });
 });
+
+// 5) Login page: clicking a demo account fills the email (and the demo password) and focuses the button.
+document.querySelectorAll('[data-demo-email]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var email = document.getElementById('Email'), pwd = document.getElementById('Password');
+        if (email) email.value = btn.dataset.demoEmail;
+        if (pwd) pwd.value = 'Giu@2026';
+        var submit = document.querySelector('form button[type=submit]');
+        if (submit) submit.focus();
+    });
+});
+
+// 6) Success messages close themselves after a few seconds (error messages stay until closed).
+document.querySelectorAll('.flash-success').forEach(function (el) {
+    setTimeout(function () { if (window.bootstrap) bootstrap.Alert.getOrCreateInstance(el).close(); }, 6000);
+});

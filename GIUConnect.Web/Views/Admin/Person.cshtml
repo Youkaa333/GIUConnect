@@ -14,7 +14,13 @@
 <div class="page-header">
     <div>
         <h1>@Model["full_name"]</h1>
-        <p class="lead">@(string.IsNullOrEmpty(roles) ? "No role yet" : roles) &middot; @await Html.PartialAsync("_StatusBadge", Model["account_status"])</p>
+        <div class="d-flex flex-wrap gap-1 mt-2 align-items-center">
+            @await Html.PartialAsync("_StatusBadge", Model["account_status"])
+            @foreach (var role in roles.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                <span class="chip chip-blue">@Roles.Display(role)</span>
+            }
+        </div>
     </div>
     <div>
         <a class="btn btn-outline-secondary" asp-action="Persons"><i class="bi bi-arrow-left"></i> All persons</a>

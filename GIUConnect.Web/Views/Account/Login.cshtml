@@ -1,47 +1,54 @@
 @model LoginViewModel
 @{
     ViewData["Title"] = "Log in";
+    ViewData["AuthPage"] = true;
+    // demo accounts shown as one-click buttons (all use the demo password from the README)
+    var demos = new (string Role, string Email, bool Refused)[]
+    {
+        ("System admin", "amira.salem@giu.example", false),
+        ("Student", "mariam.hassan@student.giu.example", false),
+        ("Cooperation coordinator", "ahmed.fathy@giu.example", false),
+        ("Program coordinator", "sara.nabil@giu.example", false),
+        ("Partner professor", "klaus.weber@tu-berlin.example", false),
+        ("Company rep", "jana.fischer@siemens.example", false),
+        ("Suspended student", "hady.nasser@student.giu.example", true)
+    };
 }
-<div class="auth-card">
-    <div class="card">
-        <div class="card-body p-4">
-            <div class="text-center mb-4">
-                <i class="bi bi-globe-europe-africa display-5 text-warning"></i>
-                <h1 class="h4 mt-2 mb-0">Welcome to GIU Germany Connect</h1>
-                <p class="text-muted small">Log in with your portal account.</p>
-            </div>
+<div class="auth-page">
+    <partial name="_AuthArt" />
+    <section class="auth-form">
+        <div class="inner">
+            <h1>Welcome back</h1>
+            <p class="text-muted mb-4">Log in with your portal account.</p>
+            <partial name="_Alerts" />
             <form asp-action="Login" method="post" novalidate>
                 <input type="hidden" asp-for="ReturnUrl" />
                 <div class="mb-3">
-                    <label asp-for="Email" class="form-label required"></label>
-                    <input asp-for="Email" class="form-control" placeholder="name@example.com" autofocus />
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control form-control-lg" placeholder="name@giu.example" autofocus />
                     <span asp-validation-for="Email"></span>
                 </div>
-                <div class="mb-3">
-                    <label asp-for="Password" class="form-label required"></label>
-                    <input asp-for="Password" class="form-control" />
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control form-control-lg" placeholder="Your password" />
                     <span asp-validation-for="Password"></span>
                 </div>
-                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Log in</button>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Log in <i class="bi bi-arrow-right ms-1"></i></button>
             </form>
-            <p class="text-center small mt-3 mb-0">
-                New system admin? <a asp-action="Register">Create an admin account</a>
+            <p class="text-center small text-muted mt-3 mb-0">
+                New system admin? <a asp-action="Register" class="fw-semibold">Create an admin account</a>
             </p>
-        </div>
-    </div>
 
-    <details class="card mt-3">
-        <summary class="card-body py-2 small text-muted">Demo accounts (password <code>Giu@2026</code>)</summary>
-        <div class="card-body pt-0 small">
-            <ul class="mb-0">
-                <li>System admin: <code>amira.salem@giu.example</code></li>
-                <li>Student: <code>mariam.hassan@student.giu.example</code></li>
-                <li>Academic + cooperation coordinator + topic provider: <code>ahmed.fathy@giu.example</code></li>
-                <li>Academic + program coordinator + topic provider: <code>sara.nabil@giu.example</code></li>
-                <li>Partner professor: <code>klaus.weber@tu-berlin.example</code></li>
-                <li>Company representative + topic provider: <code>jana.fischer@siemens.example</code></li>
-                <li>Suspended account (login refused): <code>hady.nasser@student.giu.example</code></li>
-            </ul>
+            <div class="divider">Demo accounts</div>
+            <div class="demo-grid">
+                @foreach (var d in demos)
+                {
+                    <button type="button" class="demo-btn @(d.Refused ? "warn" : "")" data-demo-email="@d.Email" title="@d.Email">
+                        <strong>@d.Role</strong>@d.Email.Split('@')[0]
+                    </button>
+                }
+            </div>
+            <p class="small text-muted mt-2 mb-0">Click an account to fill the form. Password for all: <code>Giu@2026</code></p>
         </div>
-    </details>
+    </section>
 </div>

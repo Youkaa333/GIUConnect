@@ -6,7 +6,7 @@
 @{
     ViewData["Title"] = Model["title"].ToString();
     var isStudent = User.IsInRole(Roles.Student);
-    var hide = new[] { "opp_id", "title", "description" };
+    var hide = new[] { "opp_id", "title", "description", "type", "status" };   // type + status are in the header
 }
 <div class="page-header">
     <div>

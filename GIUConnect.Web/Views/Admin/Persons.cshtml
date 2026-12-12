@@ -37,9 +37,14 @@
                     @foreach (DataRow r in Model.Rows)
                     {
                         <tr>
-                            <td>@r["full_name"]</td>
+                            <td class="fw-semibold text-dark text-nowrap">@r["full_name"]</td>
                             <td>@r["email"]</td>
-                            <td class="small">@r["roles"]</td>
+                            <td>
+                                @foreach (var role in (r["roles"]?.ToString() ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                {
+                                    <span class="chip chip-blue me-1 mb-1">@Roles.Display(role)</span>
+                                }
+                            </td>
                             <td>@await Html.PartialAsync("_StatusBadge", r["account_status"])</td>
                             <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Person" asp-route-id="@r["person_id"]">Open</a></td>
                         </tr>

@@ -1,35 +1,62 @@
 @model DataTable
-@* Shared list for Browse and Eligible: one card per opportunity with a link to its details. *@
+@*
+    Shared list for Browse and Eligible: one card per opportunity.
+    The coloured top stripe follows the opportunity type (fixed order, always next to the type's name).
+*@
+@{
+    string Stripe(string type) => type switch
+    {
+        "ShortProgram" => "#257de0",       // categorical slot 1 (blue)
+        "MobilityProgram" => "#f47230",    // slot 2 (orange)
+        "ThesisTopic" => "#00b894",        // slot 3 (aqua)
+        "IndustryPlacement" => "#6a4ce2",  // slot 7 (violet) - kept apart from orange/yellow
+        _ => "#94a3b8"                     // general opportunity: neutral
+    };
+}
 @if (Model.Rows.Count == 0)
 {
-    <div class="empty-state"><i class="bi bi-inbox"></i> @(ViewData["Empty"] ?? "No opportunities found.")</div>
+    <div class="card"><div class="empty-state"><i class="bi bi-compass"></i>@(ViewData["Empty"] ?? "No opportunities found.")</div></div>
 }
 else
 {
+    <p class="small text-muted mb-3">@Model.Rows.Count opportunit@(Model.Rows.Count == 1 ? "y" : "ies")</p>
     <div class="row g-3">
         @foreach (DataRow r in Model.Rows)
         {
+            var type = r["type"].ToString()!;
             var seats = Convert.ToInt32(r["remaining_seats"]);
             var applied = Model.Columns.Contains("already_applied") && Convert.ToBoolean(r["already_applied"]);
+            var closes = Convert.ToDateTime(r["closing_date"]);
+            var days = (closes.Date - DateTime.Today).Days;
+            var closesText = days <= 0 ? "Closes today" : days == 1 ? "Closes tomorrow" : $"Closes in {days} days";
             <div class="col-md-6 col-xl-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <span class="badge text-bg-light border">@Ui.Humanize(r["type"].ToString()!)</span>
+                <div class="card opp-card">
+                    <div class="opp-top" style="background:@Stripe(type)"></div>
+                    <div class="card-body pb-3">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="chip"><span style="width:8px;height:8px;border-radius:50%;background:@Stripe(type)"></span>@Ui.Humanize(type)</span>
                             @if (applied)
                             {
-                                <span class="badge text-bg-info">Applied</span>
+                                <span class="badge st st-info">Applied</span>
                             }
                         </div>
-                        <h3 class="h6">@r["opportunity"]</h3>
-                        <ul class="list-unstyled small text-muted mb-0">
-                            <li><i class="bi bi-geo-alt"></i> @r["location_mode"]</li>
-                            <li><i class="bi bi-calendar-x"></i> Closes @Ui.Format(r["closing_date"])</li>
-                            <li><i class="bi bi-people"></i> @(seats > 0 ? $"{seats} seat(s) left" : "Full")</li>
-                        </ul>
+                        <h3>@r["opportunity"]</h3>
+                        <div class="facts">
+                            <div class="@(days <= 7 ? "soon" : "")"><i class="bi bi-clock"></i> @closesText <span class="text-muted fw-normal">(@Ui.Format(r["closing_date"]))</span></div>
+                            <div><i class="bi bi-geo-alt"></i> @r["location_mode"]</div>
+                            <div><i class="bi bi-people"></i> @(seats > 0 ? $"{seats} seat{(seats == 1 ? "" : "s")} left" : "No seats left")</div>
+                        </div>
                     </div>
-                    <div class="card-footer bg-transparent">
-                        <a class="btn btn-sm btn-outline-primary" asp-controller="Opportunities" asp-action="Details" asp-route-id="@r["opp_id"]">Details &amp; apply</a>
+                    <div class="opp-foot">
+                        @if (seats <= 0)
+                        {
+                            <span class="badge st st-bad">Full</span>
+                        }
+                        else
+                        {
+                            <span class="badge st st-good">Open</span>
+                        }
+                        <a class="btn btn-sm btn-primary" asp-controller="Opportunities" asp-action="Details" asp-route-id="@r["opp_id"]">View &amp; apply <i class="bi bi-arrow-right"></i></a>
                     </div>
                 </div>
             </div>

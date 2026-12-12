@@ -28,10 +28,10 @@ else
                 <div class="flex-grow-1">
                     <div class="mb-1">@r["message"]</div>
                     <div class="small text-muted fw-normal">
-                        <span class="badge text-bg-light border">@r["category"]</span>
+                        <span class="chip">@r["category"]</span>
                         @if (urgency is "High" or "Urgent")
                         {
-                            <span class="badge text-bg-danger">@urgency</span>
+                            <span class="badge st st-bad">@urgency</span>
                         }
                         &middot; @Ui.Format(r["created_at"])
                     </div>
