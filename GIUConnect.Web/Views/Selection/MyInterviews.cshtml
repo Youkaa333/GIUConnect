@@ -1,0 +1,28 @@
+@model DataTable
+@{
+    ViewData["Title"] = "My interviews";
+    ViewData["Hide"] = new[] { "interview_id", "timing" };
+    // split the rows into upcoming and past using the "timing" column of ViewMyInterviews
+    DataTable Part(string timing)
+    {
+        var t = Model.Clone();
+        foreach (DataRow r in Model.Rows)
+            if (r["timing"].ToString() == timing) t.ImportRow(r);
+        return t;
+    }
+    var upcoming = Part("Upcoming");
+    var past = Part("Past");
+}
+<div class="page-header">
+    <div><h1>My interviews</h1><p class="lead">Interviews scheduled for your applications.</p></div>
+</div>
+<h2 class="h5">Upcoming</h2>
+<div class="card mb-4">
+    @{ ViewData["Empty"] = "You have no upcoming interviews."; }
+    <partial name="_DataTable" model="upcoming" />
+</div>
+<h2 class="h5">Past</h2>
+<div class="card">
+    @{ ViewData["Empty"] = "You have no past interviews."; }
+    <partial name="_DataTable" model="past" />
+</div>

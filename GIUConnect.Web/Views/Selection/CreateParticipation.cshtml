@@ -1,0 +1,26 @@
+@model ParticipationViewModel
+@{
+    ViewData["Title"] = "Create participation";
+}
+<div class="page-header">
+    <div><h1>Create participation</h1><p class="lead">Records that the accepted student takes part, with the dates.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Applications" asp-route-oppId="@Model.OppId"><i class="bi bi-arrow-left"></i> Applications</a>
+</div>
+<form asp-action="CreateParticipation" method="post" novalidate class="card" style="max-width:640px">
+    <input type="hidden" asp-for="AppId" />
+    <input type="hidden" asp-for="OppId" />
+    <div class="card-body row g-3">
+        <div class="col-md-6">
+            <label asp-for="StartDate" class="form-label required"></label>
+            <input asp-for="StartDate" class="form-control" />
+            <span asp-validation-for="StartDate"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="EndDate" class="form-label required"></label>
+            <input asp-for="EndDate" class="form-control" data-after="StartDate" />
+            <span asp-validation-for="EndDate"></span>
+            <span class="text-danger small" data-order-msg-for="EndDate"></span>
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Create participation</button></div>
+</form>

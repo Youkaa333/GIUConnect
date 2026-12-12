@@ -1,0 +1,12 @@
+@model DataTable
+@{
+    ViewData["Title"] = "My participations";
+    ViewData["Empty"] = "You do not take part in any program yet.";
+    ViewData["Hide"] = new[] { "part_id" };
+}
+<div class="page-header">
+    <div><h1>My participations</h1><p class="lead">Programs and mobility you take part in, with their current status.</p></div>
+</div>
+<div class="card">
+    <partial name="_DataTable" model="Model" />
+</div>

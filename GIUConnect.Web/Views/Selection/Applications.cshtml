@@ -1,0 +1,90 @@
+@model DataTable?
+@*
+    Component 4 - selection (program coordinator): pick an opportunity, then for each application
+    schedule an interview, accept or reject it, and create a participation for accepted students.
+*@
+@{
+    ViewData["Title"] = "Applications & selection";
+    var oppId = ViewBag.OppId as int?;
+    var opps = ((List<SelectListItem>)ViewBag.Opportunities)
+        .Select(o => new SelectListItem(o.Text, o.Value, o.Value == oppId?.ToString())).ToList();
+    var modes = new[] { "Online", "Onsite", "Hybrid" };
+}
+<div class="page-header">
+    <div><h1>Applications &amp; selection</h1><p class="lead">Interviews, decisions and participations for one opportunity.</p></div>
+</div>
+<form method="get" asp-action="Applications" class="row g-2 align-items-end mb-3">
+    <div class="col-md-7">
+        <label for="oppId" class="form-label required">Opportunity</label>
+        <select id="oppId" name="oppId" asp-items="opps" class="form-select" required>
+            <option value="">Choose an opportunity...</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Show applications</button></div>
+</form>
+
+@if (Model != null)
+{
+    <p>
+        Remaining seats: <strong>@ViewBag.Remaining</strong>
+        &middot; <a asp-controller="Opportunities" asp-action="Details" asp-route-id="@oppId">Opportunity details</a>
+    </p>
+    if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-inbox"></i> Nobody has applied to this opportunity yet.</div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Student</th><th>Program</th><th>GPA</th><th>Applied</th><th>Status</th><th>Docs</th><th>Interviews</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (DataRow r in Model.Rows)
+                        {
+                            var status = r["status"].ToString();
+                            <tr>
+                                <td>@r["student_name"]</td>
+                                <td class="small">@r["program"]</td>
+                                <td>@Ui.Format(r["gpa"])</td>
+                                <td>@Ui.Format(r["application_date"])</td>
+                                <td>@await Html.PartialAsync("_StatusBadge", r["status"])</td>
+                                <td>@r["uploaded_documents"]</td>
+                                <td>@r["interviews"]</td>
+                                <td style="min-width:320px">
+                                    @if (status == "Pending")
+                                    {
+                                        <form asp-action="ScheduleInterview" method="post" class="d-flex gap-1 mb-1">
+                                            <input type="hidden" name="AppId" value="@r["app_id"]" />
+                                            <input type="hidden" name="OppId" value="@oppId" />
+                                            <input type="date" name="Date" class="form-control form-control-sm" required aria-label="Interview date" />
+                                            <input type="time" name="Time" class="form-control form-control-sm" required aria-label="Interview time" />
+                                            <select name="LocationMode" class="form-select form-select-sm" aria-label="Mode">
+                                                @foreach (var m in modes) { <option>@m</option> }
+                                            </select>
+                                            <button class="btn btn-sm btn-outline-primary text-nowrap" title="Schedule interview"><i class="bi bi-calendar-plus"></i></button>
+                                        </form>
+                                        <form asp-action="Decide" method="post" class="d-inline">
+                                            <input type="hidden" name="appId" value="@r["app_id"]" />
+                                            <input type="hidden" name="oppId" value="@oppId" />
+                                            <button name="status" value="Accepted" class="btn btn-sm btn-success" data-confirm="Accept this application?">Accept</button>
+                                            <button name="status" value="Rejected" class="btn btn-sm btn-outline-danger" data-confirm="Reject this application?">Reject</button>
+                                        </form>
+                                    }
+                                    else if (status == "Accepted" && Convert.ToInt32(r["has_participation"]) == 0)
+                                    {
+                                        <a class="btn btn-sm btn-primary" asp-action="CreateParticipation" asp-route-appId="@r["app_id"]" asp-route-oppId="@oppId">Create participation</a>
+                                    }
+                                    else if (status == "Accepted")
+                                    {
+                                        <span class="small text-success"><i class="bi bi-check-circle"></i> Participation created</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
