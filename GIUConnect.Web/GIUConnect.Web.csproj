@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- Visual Studio 2026 ships .NET 10. To use .NET 8 instead, change this to net8.0 -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>GIUConnect.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ADO.NET provider for SQL Server (the only database library used: no Entity Framework) -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- uploaded profile pictures are user data: never publish them with the app -->
+    <Content Remove="wwwroot\uploads\profile-pictures\**" />
+  </ItemGroup>
+
+</Project>
