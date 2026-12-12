@@ -1,0 +1,93 @@
+@model DataTable
+@*
+    Component 1 - student profiles: a) view my profile, b) update it,
+    c) add a completed course, d) add a skill. Everything uses the logged-in student.
+*@
+@{
+    ViewData["Title"] = "My student profile";
+    var edit = (UpdateStudentProfileViewModel)ViewBag.Edit;
+    // Selected is set on the current value; asp-items then marks it as selected
+    var levels = new[] { "A1", "A2", "B1", "B2", "C1", "C2", "Native" }
+        .Select(l => new SelectListItem(l, l, l == edit.LanguageLevel)).ToList();
+}
+<div class="page-header">
+    <div><h1>My student profile</h1><p class="lead">Your program, courses and skills decide which opportunities you are eligible for.</p></div>
+    <a class="btn btn-outline-primary" asp-controller="Opportunities" asp-action="Eligible"><i class="bi bi-check2-circle"></i> Opportunities I am eligible for</a>
+</div>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-exclamation-circle"></i> Your student profile could not be loaded.</div>
+    return;
+}
+@{ var p = Model.Rows[0]; }
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header">Profile</div>
+            <div class="card-body">
+                <dl class="row detail-list mb-0">
+                    @foreach (DataColumn c in Model.Columns)
+                    {
+                        if (c.ColumnName is "person_id" or "program_id" || p[c] == DBNull.Value) { continue; }
+                        <dt class="col-sm-5">@Ui.Humanize(c.ColumnName)</dt>
+                        <dd class="col-sm-7">@Ui.Format(p[c])</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Update my profile</div>
+            <form asp-action="UpdateProfile" method="post" class="card-body row g-3">
+                <div class="col-md-4">
+                    <label for="CurrentSemester" class="form-label required">Current semester</label>
+                    <input id="CurrentSemester" name="CurrentSemester" type="number" min="1" max="14" required class="form-control" value="@edit.CurrentSemester" />
+                </div>
+                <div class="col-md-4">
+                    <label for="LanguageLevel" class="form-label">Language level</label>
+                    <select id="LanguageLevel" name="LanguageLevel" asp-items="levels" class="form-select">
+                        <option value="">-</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label for="Cv" class="form-label">CV (link or file name)</label>
+                    <input id="Cv" name="Cv" maxlength="300" class="form-control" value="@edit.Cv" />
+                </div>
+                <div class="col-12 text-end"><button type="submit" class="btn btn-primary">Save changes</button></div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Fields of my program</div>
+            <partial name="_DataTable" model="(DataTable)ViewBag.Fields" />
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header">Completed courses</div>
+            <form asp-action="AddCompletedCourse" method="post" class="card-body d-flex gap-2 border-bottom">
+                <select name="courseId" asp-items="(List<SelectListItem>)ViewBag.Courses" class="form-select" required aria-label="Course">
+                    <option value="">Choose a course you completed...</option>
+                </select>
+                <button type="submit" class="btn btn-outline-primary text-nowrap"><i class="bi bi-plus-lg"></i> Add</button>
+            </form>
+            @{ ViewData["Empty"] = "You have not recorded any completed course yet."; }
+            <partial name="_DataTable" model="(DataTable)ViewBag.CompletedCourses" />
+        </div>
+
+        <div class="card">
+            <div class="card-header">My skills</div>
+            <form asp-action="AddSkill" method="post" class="card-body d-flex gap-2 border-bottom">
+                <select name="skillId" asp-items="(List<SelectListItem>)ViewBag.Skills" class="form-select" required aria-label="Skill">
+                    <option value="">Choose a skill...</option>
+                </select>
+                <button type="submit" class="btn btn-outline-primary text-nowrap"><i class="bi bi-plus-lg"></i> Add</button>
+            </form>
+            @{ ViewData["Empty"] = "You have not recorded any skill yet."; }
+            <partial name="_DataTable" model="(DataTable)ViewBag.MySkills" />
+        </div>
+    </div>
+</div>

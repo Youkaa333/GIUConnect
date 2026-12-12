@@ -1,0 +1,41 @@
+@model AddProgramViewModel
+@{
+    ViewData["Title"] = "Add program";
+    var levels = new[] { "Bachelor", "Master", "PhD" }.Select(l => new SelectListItem(l, l)).ToList();
+}
+<div class="page-header">
+    <div><h1>Add a program</h1><p class="lead">Component 1 &ndash; academic catalogue.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Catalogue</a>
+</div>
+<form asp-action="AddProgram" method="post" novalidate class="card" style="max-width:820px">
+    <div class="card-body row g-3">
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label required"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DegreeLevel" class="form-label required"></label>
+            <select asp-for="DegreeLevel" asp-items="levels" class="form-select"></select>
+            <span asp-validation-for="DegreeLevel"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="DeptId" class="form-label required"></label>
+            <select asp-for="DeptId" asp-items="(List<SelectListItem>)ViewBag.Departments" class="form-select">
+                <option value="">Choose a department...</option>
+            </select>
+            <span asp-validation-for="DeptId"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="TotalCreditHours" class="form-label required"></label>
+            <input asp-for="TotalCreditHours" class="form-control" min="1" max="400" />
+            <span asp-validation-for="TotalCreditHours"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add program</button></div>
+</form>
