@@ -1,0 +1,43 @@
+@model DataTable
+@{
+    ViewData["Title"] = "Cooperation agreements";
+}
+<div class="page-header">
+    <div><h1>Cooperation agreements</h1><p class="lead">All agreements with partner universities.</p></div>
+    <div>
+        <a class="btn btn-primary" asp-action="CreateMobility"><i class="bi bi-file-earmark-plus"></i> New mobility agreement</a>
+        <a class="btn btn-outline-primary" asp-action="Expiring"><i class="bi bi-hourglass-split"></i> Expiring</a>
+    </div>
+</div>
+<input class="form-control mb-3" style="max-width:360px" placeholder="Filter the list..." data-filter-table="agreements" />
+<div class="card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-inbox"></i> There are no agreements yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table id="agreements" class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Title</th><th>Partner</th><th>Type</th><th>Start</th><th>End</th><th>Status</th><th>Coordinator</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow r in Model.Rows)
+                    {
+                        <tr>
+                            <td>@r["title"]</td>
+                            <td>@r["partner_university"]</td>
+                            <td>@r["type"]</td>
+                            <td>@Ui.Format(r["start_date"])</td>
+                            <td>@Ui.Format(r["end_date"])</td>
+                            <td>@await Html.PartialAsync("_StatusBadge", r["status"])</td>
+                            <td class="small">@r["coordinator"]</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="UpdateStatus" asp-route-id="@r["agreement_id"]">Change status</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,57 @@
+@model ScheduleVisitViewModel
+@{
+    ViewData["Title"] = "Schedule a visit";
+}
+<div class="page-header">
+    <div><h1>Schedule a professor visit</h1><p class="lead">You will be the coordinator of this visit.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> My visits</a>
+</div>
+<form asp-action="Schedule" method="post" novalidate class="card" style="max-width:900px">
+    <div class="card-body row g-3">
+        <div class="col-md-6">
+            <label asp-for="PartnerProfId" class="form-label required"></label>
+            <select asp-for="PartnerProfId" asp-items="(List<SelectListItem>)ViewBag.Professors" class="form-select">
+                <option value="">Choose a professor...</option>
+            </select>
+            <span asp-validation-for="PartnerProfId"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="HostFacultyId" class="form-label required"></label>
+            <select asp-for="HostFacultyId" asp-items="(List<SelectListItem>)ViewBag.Faculties" class="form-select">
+                <option value="">Choose a faculty...</option>
+            </select>
+            <span asp-validation-for="HostFacultyId"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="AgreementId" class="form-label required"></label>
+            <select asp-for="AgreementId" asp-items="(List<SelectListItem>)ViewBag.Agreements" class="form-select">
+                <option value="">Choose an active agreement...</option>
+            </select>
+            <span asp-validation-for="AgreementId"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="StartDate" class="form-label required"></label>
+            <input asp-for="StartDate" class="form-control" />
+            <span asp-validation-for="StartDate"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="EndDate" class="form-label required"></label>
+            <input asp-for="EndDate" class="form-control" data-after="StartDate" />
+            <span asp-validation-for="EndDate"></span>
+            <span class="text-danger small" data-order-msg-for="EndDate"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Purpose" class="form-label"></label>
+            <input asp-for="Purpose" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TravelArr" class="form-label"></label>
+            <textarea asp-for="TravelArr" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AccommodationArr" class="form-label"></label>
+            <textarea asp-for="AccommodationArr" class="form-control" rows="2"></textarea>
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-calendar-check"></i> Schedule visit</button></div>
+</form>

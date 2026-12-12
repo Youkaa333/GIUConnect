@@ -1,0 +1,44 @@
+@model AgendaItemViewModel
+@{
+    ViewData["Title"] = "Add agenda item";
+    var types = new[] { "Lecture", "Seminar", "Workshop", "Meeting", "Lab Visit", "Social", "Other" }
+        .Select(t => new SelectListItem(t, t)).ToList();
+}
+<div class="page-header">
+    <div><h1>Add an agenda item</h1><p class="lead">Activities must fall inside the dates of the visit.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> My visits</a>
+</div>
+<form asp-action="AddAgendaItem" method="post" novalidate class="card" style="max-width:900px">
+    <div class="card-body row g-3">
+        <div class="col-md-8">
+            <label asp-for="VisitId" class="form-label required"></label>
+            <select asp-for="VisitId" asp-items="(List<SelectListItem>)ViewBag.Visits" class="form-select">
+                <option value="">Choose one of your visits...</option>
+            </select>
+            <span asp-validation-for="VisitId"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ActivityType" class="form-label required"></label>
+            <select asp-for="ActivityType" asp-items="types" class="form-select"></select>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label required"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="When" class="form-label required"></label>
+            <input asp-for="When" class="form-control" />
+            <span asp-validation-for="When"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" placeholder="e.g. Room A1.05" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Audience" class="form-label"></label>
+            <input asp-for="Audience" class="form-control" placeholder="e.g. Master students" />
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add item</button></div>
+</form>

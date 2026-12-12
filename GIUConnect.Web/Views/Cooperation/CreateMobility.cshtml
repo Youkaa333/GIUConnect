@@ -1,0 +1,57 @@
+@model CreateMobilityAgreementViewModel
+@{
+    ViewData["Title"] = "New mobility agreement";
+}
+<div class="page-header">
+    <div><h1>New mobility agreement</h1><p class="lead">You will be the coordinator of this agreement.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> All agreements</a>
+</div>
+<form asp-action="CreateMobility" method="post" novalidate class="card" style="max-width:900px">
+    <div class="card-body row g-3">
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label required"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="PartnerUniId" class="form-label required"></label>
+            <select asp-for="PartnerUniId" asp-items="(List<SelectListItem>)ViewBag.Universities" class="form-select">
+                <option value="">Choose a university...</option>
+            </select>
+            <span asp-validation-for="PartnerUniId"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="StartDate" class="form-label required"></label>
+            <input asp-for="StartDate" class="form-control" />
+            <span asp-validation-for="StartDate"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="EndDate" class="form-label required"></label>
+            <input asp-for="EndDate" class="form-control" data-after="StartDate" />
+            <span asp-validation-for="EndDate"></span>
+            <span class="text-danger small" data-order-msg-for="EndDate"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="SeatQuota" class="form-label required"></label>
+            <input asp-for="SeatQuota" class="form-control" min="1" max="1000" />
+            <span asp-validation-for="SeatQuota"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Scope" class="form-label"></label>
+            <textarea asp-for="Scope" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ExchangeTerms" class="form-label"></label>
+            <textarea asp-for="ExchangeTerms" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DoubleDegreeTerms" class="form-label"></label>
+            <textarea asp-for="DoubleDegreeTerms" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-12">
+            <label asp-for="TuitionArrangement" class="form-label"></label>
+            <input asp-for="TuitionArrangement" class="form-control" placeholder="e.g. tuition waived at host university" />
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Create agreement</button></div>
+</form>

@@ -1,0 +1,27 @@
+@model DataTable
+@{
+    var v = (DataRow)ViewBag.Visit;
+    ViewData["Title"] = "Visit agenda";
+    ViewData["Empty"] = "This visit has no agenda items yet.";
+    var isCoordinator = User.IsInRole(Roles.CooperationCoordinator);
+}
+<div class="page-header">
+    <div>
+        <h1>Agenda: @v["professor"]</h1>
+        <p class="lead">@v["host_faculty"] &middot; @Ui.Format(v["start_date"]) &ndash; @Ui.Format(v["end_date"]) &middot; @await Html.PartialAsync("_StatusBadge", v["status"])</p>
+    </div>
+    <div>
+        @if (isCoordinator)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> My visits</a>
+            <a class="btn btn-primary" asp-action="AddAgendaItem" asp-route-visitId="@v["visit_id"]"><i class="bi bi-plus-lg"></i> Add item</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-secondary" asp-action="MyVisits"><i class="bi bi-arrow-left"></i> My visits</a>
+        }
+    </div>
+</div>
+<div class="card">
+    <partial name="_DataTable" model="Model" />
+</div>

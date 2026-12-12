@@ -1,0 +1,42 @@
+@model DataTable
+@{
+    ViewData["Title"] = "Visits I coordinate";
+}
+<div class="page-header">
+    <div><h1>Visits I coordinate</h1><p class="lead">Partner professor visits to GIU and their agendas.</p></div>
+    <a class="btn btn-primary" asp-action="Schedule"><i class="bi bi-calendar-plus"></i> Schedule a visit</a>
+</div>
+<div class="card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-inbox"></i> You do not coordinate any visit yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Professor</th><th>University</th><th>Host faculty</th><th>From</th><th>To</th><th>Status</th><th>Agenda items</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow r in Model.Rows)
+                    {
+                        <tr>
+                            <td>@r["visiting_professor"]</td>
+                            <td>@r["university"]</td>
+                            <td>@r["host_faculty"]</td>
+                            <td>@Ui.Format(r["start_date"])</td>
+                            <td>@Ui.Format(r["end_date"])</td>
+                            <td>@await Html.PartialAsync("_StatusBadge", r["status"])</td>
+                            <td>@r["agenda_items"]</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Agenda" asp-route-id="@r["visit_id"]">Agenda</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-action="AddAgendaItem" asp-route-visitId="@r["visit_id"]">Add item</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

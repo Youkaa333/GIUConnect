@@ -1,0 +1,28 @@
+@model UpdateAgreementStatusViewModel
+@{
+    ViewData["Title"] = "Update agreement status";
+    var statuses = new[] { "Draft", "Active", "Suspended", "Expired", "Terminated" }.Select(s => new SelectListItem(s, s)).ToList();
+}
+<div class="page-header">
+    <div><h1>Update agreement status</h1><p class="lead">For example activate a draft or suspend an agreement.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> All agreements</a>
+</div>
+<form asp-action="UpdateStatus" method="post" novalidate class="card" style="max-width:720px">
+    <div class="card-body row g-3">
+        <div class="col-md-8">
+            <label asp-for="AgreementId" class="form-label required"></label>
+            <select asp-for="AgreementId" asp-items="(List<SelectListItem>)ViewBag.Agreements" class="form-select">
+                <option value="">Choose an agreement...</option>
+            </select>
+            <span asp-validation-for="AgreementId"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label required"></label>
+            <select asp-for="Status" asp-items="statuses" class="form-select">
+                <option value="">Choose...</option>
+            </select>
+            <span asp-validation-for="Status"></span>
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary">Save status</button></div>
+</form>

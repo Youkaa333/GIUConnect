@@ -1,0 +1,25 @@
+@model DataTable?
+@{
+    ViewData["Title"] = "Partner history";
+    var unis = ((List<SelectListItem>)ViewBag.Universities)
+        .Select(u => new SelectListItem(u.Text, u.Value, u.Value == ViewBag.UniId?.ToString())).ToList();
+    ViewData["Empty"] = "This partner has no cooperation history yet.";
+}
+<div class="page-header">
+    <div><h1>Partner cooperation history</h1><p class="lead">Agreements, visits and projects with one partner university.</p></div>
+</div>
+<form method="get" asp-action="PartnerHistory" class="row g-2 align-items-end mb-3">
+    <div class="col-md-6">
+        <label for="uniId" class="form-label required">Partner university</label>
+        <select id="uniId" name="uniId" asp-items="unis" class="form-select" required>
+            <option value="">Choose a university...</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Show history</button></div>
+</form>
+@if (Model != null)
+{
+    <div class="card">
+        <partial name="_DataTable" model="Model" />
+    </div>
+}
