@@ -1,0 +1,51 @@
+@model DataTable
+@{
+    ViewData["Title"] = "Persons & accounts";
+}
+<div class="page-header">
+    <div>
+        <h1>Persons &amp; accounts</h1>
+        <p class="lead">Open a person to see their complete information and change their account.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="AddUser"><i class="bi bi-person-plus"></i> Add user</a>
+</div>
+
+<form method="get" asp-action="Persons" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input name="q" value="@ViewBag.Search" class="form-control" placeholder="Search by name or email" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary"><i class="bi bi-search"></i> Search</button>
+        @if (!string.IsNullOrEmpty(ViewBag.Search as string))
+        {
+            <a class="btn btn-link" asp-action="Persons">Clear</a>
+        }
+    </div>
+</form>
+
+<div class="card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-inbox"></i> No person matches your search.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Roles</th><th>Account</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (DataRow r in Model.Rows)
+                    {
+                        <tr>
+                            <td>@r["full_name"]</td>
+                            <td>@r["email"]</td>
+                            <td class="small">@r["roles"]</td>
+                            <td>@await Html.PartialAsync("_StatusBadge", r["account_status"])</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Person" asp-route-id="@r["person_id"]">Open</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

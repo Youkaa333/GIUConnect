@@ -1,0 +1,42 @@
+@model SendNotificationViewModel
+@{
+    ViewData["Title"] = "Send notification";
+    var categories = new[] { "General", "Application", "Interview", "Visit", "Agreement", "Deadline", "Research", "Account" }
+        .Select(c => new SelectListItem(c, c)).ToList();
+    var urgencies = new[] { "Low", "Normal", "High", "Urgent" }.Select(u => new SelectListItem(u, u)).ToList();
+}
+<div class="page-header">
+    <div>
+        <h1>Send a notification</h1>
+        <p class="lead">The recipient sees it under the bell icon.</p>
+    </div>
+</div>
+<form asp-action="SendNotification" method="post" novalidate class="card" style="max-width:720px">
+    <div class="card-body">
+        <div class="mb-3">
+            <label asp-for="RecipientId" class="form-label required"></label>
+            <select asp-for="RecipientId" asp-items="(List<SelectListItem>)ViewBag.Persons" class="form-select">
+                <option value="">Choose a person...</option>
+            </select>
+            <span asp-validation-for="RecipientId"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Category" class="form-label required"></label>
+                <select asp-for="Category" asp-items="categories" class="form-select"></select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Urgency" class="form-label required"></label>
+                <select asp-for="Urgency" asp-items="urgencies" class="form-select"></select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Message" class="form-label required"></label>
+            <textarea asp-for="Message" class="form-control" rows="4" maxlength="500"></textarea>
+            <span asp-validation-for="Message"></span>
+        </div>
+    </div>
+    <div class="card-footer text-end">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Send</button>
+    </div>
+</form>

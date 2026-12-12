@@ -1,0 +1,98 @@
+@model DataRow
+@*
+    General component d) complete information of one person, plus e) account status
+    and the other admin actions on a person (contact details, topic provider, interviewer).
+*@
+@{
+    var id = Model["person_id"];
+    ViewData["Title"] = Model["full_name"].ToString();
+    var current = Model["account_status"].ToString();
+    var statuses = new[] { "Active", "Suspended", "Deactivated" }
+        .Select(s => new SelectListItem(s, s, s == current)).ToList();
+    var roles = Model["roles"]?.ToString() ?? "";
+}
+<div class="page-header">
+    <div>
+        <h1>@Model["full_name"]</h1>
+        <p class="lead">@(string.IsNullOrEmpty(roles) ? "No role yet" : roles) &middot; @await Html.PartialAsync("_StatusBadge", Model["account_status"])</p>
+    </div>
+    <div>
+        <a class="btn btn-outline-secondary" asp-action="Persons"><i class="bi bi-arrow-left"></i> All persons</a>
+        <a class="btn btn-outline-primary" asp-action="SendNotification" asp-route-recipientId="@id"><i class="bi bi-send"></i> Send notification</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Complete information</div>
+            <div class="card-body">
+                <dl class="row detail-list mb-0">
+                    @foreach (DataColumn c in Model.Table.Columns)
+                    {
+                        if (Model[c] == DBNull.Value) { continue; }
+                        <dt class="col-sm-4">@Ui.Humanize(c.ColumnName)</dt>
+                        <dd class="col-sm-8">@Ui.Format(Model[c])</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header">Account status</div>
+            <div class="card-body">
+                <form asp-action="UpdateAccountStatus" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="personId" value="@id" />
+                    <select name="accountStatus" asp-items="statuses" class="form-select" aria-label="New account status"></select>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">Suspended and deactivated accounts cannot log in.</p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Contact details</div>
+            <div class="card-body">
+                <form asp-action="UpdateContact" method="post">
+                    <input type="hidden" name="personId" value="@id" />
+                    <div class="mb-2">
+                        <label class="form-label required" for="email">Email</label>
+                        <input id="email" name="email" type="email" class="form-control" value="@Model["email"]" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="phone">Phone</label>
+                        <input id="phone" name="phone" class="form-control" value="@Model["phone"]" />
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary">Update contact</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Extra roles</div>
+            <div class="card-body">
+                @if (!roles.Contains("TopicProvider"))
+                {
+                    <form asp-action="RegisterTopicProvider" method="post" class="mb-3">
+                        <input type="hidden" name="personId" value="@id" />
+                        <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-lightbulb"></i> Register as topic provider</button>
+                    </form>
+                }
+                @if (!roles.Contains("Interviewer"))
+                {
+                    <form asp-action="RegisterInterviewer" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="personId" value="@id" />
+                        <input name="role" class="form-control form-control-sm" placeholder="Interviewer role, e.g. Technical Interviewer" required />
+                        <button type="submit" class="btn btn-outline-primary btn-sm text-nowrap">Register as interviewer</button>
+                    </form>
+                }
+                @if (roles.Contains("TopicProvider") && roles.Contains("Interviewer"))
+                {
+                    <p class="text-muted small mb-0">This person already holds both extra roles.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

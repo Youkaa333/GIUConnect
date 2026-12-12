@@ -1,0 +1,152 @@
+@model AddUserViewModel
+@*
+    General component b): one form for the four kinds of users.
+    site.js shows only the section whose data-role-fields matches the selected #Role.
+*@
+@{
+    ViewData["Title"] = "Add user";
+    var roles = new List<SelectListItem>
+    {
+        new("Student", "Student"),
+        new("GIU academic", "GIUAcademic"),
+        new("Partner professor", "PartnerProfessor"),
+        new("Company representative", "CompanyRepresentative")
+    };
+    var languageLevels = new[] { "A1", "A2", "B1", "B2", "C1", "C2", "Native" }
+        .Select(l => new SelectListItem(l, l)).ToList();
+}
+<div class="page-header">
+    <div>
+        <h1>Add a user</h1>
+        <p class="lead">Choose the kind of user, fill in the details and give a first password.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Persons"><i class="bi bi-people"></i> All persons</a>
+</div>
+
+<form asp-action="AddUser" method="post" novalidate class="card">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Role" class="form-label required">Kind of user</label>
+                <select asp-for="Role" asp-items="roles" class="form-select"></select>
+                <span asp-validation-for="Role"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="FullName" class="form-label required"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Email" class="form-label required"></label>
+                <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Password" class="form-label required">First password</label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+        </div>
+
+        @* ---------- Student ---------- *@
+        <fieldset class="row g-3 mt-2" data-role-fields="Student">
+            <legend class="h6 text-muted">Student details</legend>
+            <div class="col-md-3">
+                <label asp-for="StudentNo" class="form-label required"></label>
+                <input asp-for="StudentNo" class="form-control" />
+                <span asp-validation-for="StudentNo"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="CurrentSemester" class="form-label required"></label>
+                <input asp-for="CurrentSemester" class="form-control" min="1" max="14" />
+                <span asp-validation-for="CurrentSemester"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Gpa" class="form-label"></label>
+                <input asp-for="Gpa" class="form-control" step="0.01" min="0.7" max="5" />
+                <span asp-validation-for="Gpa"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="LanguageLevel" class="form-label"></label>
+                <select asp-for="LanguageLevel" asp-items="languageLevels" class="form-select">
+                    <option value="">-</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="ProgramId" class="form-label required"></label>
+                <select asp-for="ProgramId" asp-items="(List<SelectListItem>)ViewBag.Programs" class="form-select">
+                    <option value="">Choose a program...</option>
+                </select>
+                <span asp-validation-for="ProgramId"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Cv" class="form-label"></label>
+                <input asp-for="Cv" class="form-control" />
+            </div>
+        </fieldset>
+
+        @* ---------- GIU academic ---------- *@
+        <fieldset class="row g-3 mt-2" data-role-fields="GIUAcademic">
+            <legend class="h6 text-muted">GIU academic details</legend>
+            <div class="col-md-6">
+                <label asp-for="AcademicRank" class="form-label required"></label>
+                <input asp-for="AcademicRank" class="form-control" placeholder="e.g. Professor, Associate Professor, Lecturer" />
+                <span asp-validation-for="AcademicRank"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DeptId" class="form-label required"></label>
+                <select asp-for="DeptId" asp-items="(List<SelectListItem>)ViewBag.Departments" class="form-select">
+                    <option value="">Choose a department...</option>
+                </select>
+                <span asp-validation-for="DeptId"></span>
+            </div>
+        </fieldset>
+
+        @* ---------- Partner professor ---------- *@
+        <fieldset class="row g-3 mt-2" data-role-fields="PartnerProfessor">
+            <legend class="h6 text-muted">Partner professor details</legend>
+            <div class="col-md-4">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Prof. Dr." />
+            </div>
+            <div class="col-md-8">
+                <label asp-for="PDeptId" class="form-label required"></label>
+                <select asp-for="PDeptId" asp-items="(List<SelectListItem>)ViewBag.PartnerDepartments" class="form-select">
+                    <option value="">Choose a partner department...</option>
+                </select>
+                <span asp-validation-for="PDeptId"></span>
+            </div>
+        </fieldset>
+
+        @* ---------- Company representative ---------- *@
+        <fieldset class="row g-3 mt-2" data-role-fields="CompanyRepresentative">
+            <legend class="h6 text-muted">Company representative details</legend>
+            <div class="col-md-6">
+                <label asp-for="CompanyName" class="form-label required"></label>
+                <input asp-for="CompanyName" class="form-control" />
+                <span asp-validation-for="CompanyName"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Sector" class="form-label"></label>
+                <input asp-for="Sector" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Position" class="form-label"></label>
+                <input asp-for="Position" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" />
+            </div>
+        </fieldset>
+    </div>
+    <div class="card-footer text-end">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus"></i> Add user</button>
+    </div>
+</form>
