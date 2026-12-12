@@ -1,0 +1,25 @@
+@model JoinProjectViewModel
+@{
+    ViewData["Title"] = "Join a research project";
+}
+<div class="page-header">
+    <div><h1>Join a research project</h1><p class="lead">Choose an open project and your role in it.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="MyProjects"><i class="bi bi-folder2-open"></i> My projects</a>
+</div>
+<form asp-action="Join" method="post" novalidate class="card" style="max-width:760px">
+    <div class="card-body row g-3">
+        <div class="col-md-7">
+            <label asp-for="ProjectId" class="form-label required"></label>
+            <select asp-for="ProjectId" asp-items="(List<SelectListItem>)ViewBag.Projects" class="form-select">
+                <option value="">Choose a project...</option>
+            </select>
+            <span asp-validation-for="ProjectId"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="Role" class="form-label required">My role</label>
+            <input asp-for="Role" class="form-control" />
+            <span asp-validation-for="Role"></span>
+        </div>
+    </div>
+    <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="bi bi-people-fill"></i> Join project</button></div>
+</form>

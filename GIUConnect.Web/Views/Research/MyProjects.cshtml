@@ -1,0 +1,13 @@
+@model DataTable
+@{
+    ViewData["Title"] = "My research projects";
+    ViewData["Empty"] = "You do not take part in any research project yet.";
+    ViewData["Hide"] = new[] { "project_id" };
+}
+<div class="page-header">
+    <div><h1>My research projects</h1><p class="lead">Joint projects you take part in.</p></div>
+    <a class="btn btn-primary" asp-action="Join"><i class="bi bi-plus-lg"></i> Join a project</a>
+</div>
+<div class="card">
+    <partial name="_DataTable" model="Model" />
+</div>

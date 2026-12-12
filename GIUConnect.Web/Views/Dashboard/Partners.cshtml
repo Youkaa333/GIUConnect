@@ -1,0 +1,14 @@
+@model DataTable
+@{
+    ViewData["Title"] = "Partner dashboard";
+    ViewData["Empty"] = "There are no partner universities yet.";
+}
+<div class="page-header">
+    <div>
+        <h1>Partner universities dashboard</h1>
+        <p class="lead">Agreements, visits, opportunities and research activity per partner university.</p>
+    </div>
+</div>
+<div class="card">
+    <partial name="_DataTable" model="Model" />
+</div>
